@@ -1,0 +1,49 @@
+networks:
+  monitor-net:
+    driver: bridge
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  loki-data:
+
+services:
+  # 1. شاشة العرض والـ Dashboards
+  grafana:
+    image: grafana/grafana:latest
+    container_name: monitor-grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    networks:
+      - monitor-net
+    restart: unless-stopped
+
+  # 2. دفتر الأرقام (تجميع الـ Metrics)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: monitor-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    networks:
+      - monitor-net
+    restart: unless-stopped
+
+  # 3. دفتر النصوص والشكاوي (تجميع الـ Logs)
+  loki:
+    image: grafana/loki:latest
+    container_name: monitor-loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki-data:/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    networks:
+      - monitor-net
+    restart: unless-stopped

@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # 🚀 السيرفر التاني بتاعك اللي هنراقبه
+  - job_name: 'VM2-Server'
+    static_configs:
+      - targets: ['89.34.226.236:9100']
